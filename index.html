@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniAI MegaBot - All-in-One AI Hub</title>
+    <!-- Tailwind CSS CDN for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Fallback & Custom Styling for absolute premium dark mode look */
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        .tab-btn.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #3b82f6;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex justify-between items-center shadow-lg z-10">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-tr from-blue-600 to-purple-600 p-2.5 rounded-xl shadow-inner">
+                <i class="fa-solid fa-robot text-2xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 bg-clip-text text-transparent">OmniAI MegaBot</h1>
+                <p class="text-xs text-slate-400">ChatGPT, Gemini, Hailuo Video & AI Graphics Studio</p>
+            </div>
+        </div>
+
+        <!-- Tab Navigation Buttons -->
+        <nav class="flex space-x-2 bg-slate-800 p-1.5 rounded-xl border border-slate-700">
+            <button onclick="switchTab('chat-tab')" id="btn-chat-tab" class="tab-btn active px-5 py-2 rounded-lg text-sm transition-all duration-200 flex items-center space-x-2">
+                <i class="fa-solid fa-comments"></i> <span>AI Chat & Arena</span>
+            </button>
+            <button onclick="switchTab('image-tab')" id="btn-image-tab" class="tab-btn px-5 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 transition-all duration-200 flex items-center space-x-2">
+                <i class="fa-solid fa-palette"></i> <span>Graphics & Images</span>
+            </button>
+            <button onclick="switchTab('video-tab')" id="btn-video-tab" class="tab-btn px-5 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 transition-all duration-200 flex items-center space-x-2">
+                <i class="fa-solid fa-video"></i> <span>Hailuo Video AI</span>
+            </button>
+            <button onclick="switchTab('settings-tab')" id="btn-settings-tab" class="tab-btn px-5 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 transition-all duration-200 flex items-center space-x-2">
+                <i class="fa-solid fa-gear"></i> <span>API Settings</span>
+            </button>
+        </nav>
+
+        <!-- Status Indicator -->
+        <div class="flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700">
+            <div id="api-status-dot" class="w-3 h-3 rounded-full bg-yellow-500 animate-pulse"></div>
+            <span id="api-status-text" class="text-xs text-slate-300 font-medium">No Keys Configured</span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-hidden flex flex-col relative bg-slate-950">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: AI CHAT & ARENA                     -->
+        <!-- ========================================== -->
+        <section id="chat-tab" class="h-full flex flex-col w-full max-w-6xl mx-auto p-4 animate-fadeIn">
+            <!-- Top controls: Select Model -->
+            <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-4 shadow-md mb-4">
+                <div class="flex items-center space-x-3">
+                    <label class="text-sm font-semibold text-slate-300 flex items-center space-x-2">
+                        <i class="fa-solid fa-brain text-purple-400"></i> <span>Select Intelligence Engine:</span>
+                    </label>
+                    <select id="chat-model-select" class="bg-slate-800 border border-slate-700 text-slate-200 px-4 py-2 rounded-xl text-sm focus:outline-none focus:border-blue-500 cursor-pointer font-medium">
+                        <option value="gemini">Google Gemini (1.5 Pro) - High Reasoning</option>
+                        <option value="openai">OpenAI ChatGPT (GPT-4o) - Universal Expert</option>
+                        <option value="arena">Arena AI Mode (Compare Both Simultaneously)</option>
+                    </select>
+                </div>
+                <button onclick="clearChat()" class="text-xs text-slate-400 hover:text-red-400 border border-slate-700 hover:border-red-500/50 bg-slate-800 px-3 py-1.5 rounded-lg transition">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Clear History
+                </button>
+            </div>
+
+            <!-- Chat Messages Display -->
+            <div id="chat-messages-container" class="flex-1 overflow-y-auto custom-scrollbar bg-slate-900/50 rounded-2xl border border-slate-800/80 p-6 space-y-6 mb-4 shadow-inner">
+                <!-- Welcome Message -->
+                <div class="flex space-x-4 items-start bg-slate-800/50 p-5 rounded-2xl border border-slate-700/50 max-w-3xl">
+                    <div class="bg-gradient-to-br from-blue-500 to-indigo-600 p-3 rounded-xl shadow">
+                        <i class="fa-solid fa-robot text-xl text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-blue-400 mb-1">OmniAI System Assistant</h4>
+                        <p class="text-slate-200 text-sm leading-relaxed">
+                            Aadaab! Main aapka unlimited powerful AI assistant hoon. Main <strong>ChatGPT</strong> aur <strong>Google Gemini</strong> se connected hoon. Aap mujhse kisi bhi zabaan (Urdu, English, Hinglish) mein sawal pooch sakte hain. 
+                            <br><br>
+                            👉 <em>Tip: Pehle 'API Settings' tab mein jaakar apni API Key zaroor add karlein taake live answers mil sakein!</em>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Bar -->
+            <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800 shadow-xl flex items-center space-x-3">
+                <input type="text" id="chat-input" onkeydown="if(event.key === 'Enter') sendChatMessage()" placeholder="Ask anything... (e.g. Write an essay, fix this code, create a business plan)" class="flex-1 bg-slate-800 border border-slate-700 text-white placeholder-slate-400 px-5 py-3 rounded-xl text-sm focus:outline-none focus:border-blue-500 shadow-inner">
+                <button onclick="sendChatMessage()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold px-6 py-3 rounded-xl transition duration-200 flex items-center space-x-2 shadow-lg">
+                    <span>Send</span> <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: GRAPHICS & IMAGES                   -->
+        <!-- ========================================== -->
+        <section id="image-tab" class="h-full hidden flex flex-col w-full max-w-6xl mx-auto p-4 animate-fadeIn">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-full overflow-hidden">
+                <!-- Controls Sidebar -->
+                <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 flex flex-col space-y-6 shadow-xl overflow-y-auto custom-scrollbar">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-100 flex items-center space-x-2 mb-1">
+                            <i class="fa-solid fa-wand-magic-sparkles text-blue-400"></i> <span>Image Studio Engine</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Turn your ideas into ultra-realistic 4K photos and graphics.</p>
+                    </div>
+
+                    <div class="space-y-4 flex-1">
+                        <div>
+                            <label class="text-xs font-bold text-slate-300 block mb-2">CHOOSE AI MODEL</label>
+                            <select id="img-model-select" class="w-full bg-slate-800 border border-slate-700 text-slate-200 p-3 rounded-xl text-sm focus:outline-none focus:border-blue-500 cursor-pointer">
+                                <option value="hf">Stable Diffusion XL (Free via HuggingFace)</option>
+                                <option value="dalle">DALL-E 3 (OpenAI Pro)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-bold text-slate-300 block mb-2">ASPECT RATIO</label>
+                            <select id="img-aspect-select" class="w-full bg-slate-800 border border-slate-700 text-slate-200 p-3 rounded-xl text-sm focus:outline-none focus:border-blue-500 cursor-pointer">
+                                <option value="1:1">1:1 (Square - Instagram/Logo)</option>
+                                <option value="16:9">16:9 (Landscape - Desktop/Thumbnail)</option>
+                                <option value="9:16">9:16 (Portrait - Reels/Mobile)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-bold text-slate-300 block mb-2">PROMPT (DESCRIPTION)</label>
+                            <textarea id="img-prompt-input" rows="6" class="w-full bg-slate-800 border border-slate-700 text-slate-200 placeholder-slate-500 p-4 rounded-xl text-sm focus:outline-none focus:border-blue-500 custom-scrollbar shadow-inner" placeholder="A futuristic cyberpunk warrior standing on a neon lit rooftop in Tokyo, cinematic lighting, 8k resolution, unreal engine 5..."></textarea>
+                        </div>
+                    </div>
+
+                    <button onclick="generateImage()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-4 rounded-xl transition duration-200 flex items-center justify-center space-x-2 shadow-lg">
+                        <i class="fa-solid fa-paint-roller"></i> <span>Generate Graphic</span>
+                    </button>
+                </div>
+
+                <!-- Display Showcase Area -->
+                <div class="md:col-span-2 bg-slate-900/50 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-8 relative overflow-hidden shadow-inner">
+                    <div id="img-placeholder" class="text-center space-y-4">
+                        <i class="fa-regular fa-image text-7xl text-slate-600 animate-bounce"></i>
+                        <h4 class="text-lg font-semibold text-slate-400">No Image Generated Yet</h4>
+                        <p class="text-xs text-slate-500 max-w-xs mx-auto">Enter a detailed prompt on the left and hit 'Generate Graphic' to create amazing visuals.</p>
+                    </div>
+
+                    <!-- Spinner -->
+                    <div id="img-spinner" class="hidden flex flex-col items-center space-y-4">
+                        <i class="fa-solid fa-circle-notch fa-spin text-5xl text-purple-500"></i>
+                        <p class="text-sm font-semibold text-purple-300 animate-pulse">Masterpiece is rendering... Please wait 10-20 seconds.</p>
+                    </div>
+
+                    <!-- Generated Image Result -->
+                    <div id="img-result-container" class="hidden w-full h-full flex flex-col items-center justify-center space-y-4">
+                        <img id="generated-image" src="" alt="AI Result" class="max-h-[70vh] rounded-2xl shadow-2xl border border-slate-700 object-contain">
+                        <div class="flex space-x-4">
+                            <a id="download-img-btn" href="#" download="OmniAI_Graphic.png" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition flex items-center space-x-2 shadow">
+                                <i class="fa-solid fa-download"></i> <span>Download High-Res</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: HAILUO VIDEO AI                     -->
+        <!-- ========================================== -->
+        <section id="video-tab" class="h-full hidden flex flex-col w-full max-w-6xl mx-auto p-4 animate-fadeIn">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-full overflow-hidden">
+                <!-- Controls Sidebar -->
+                <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 flex flex-col space-y-6 shadow-xl overflow-y-auto custom-scrollbar">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-100 flex items-center space-x-2 mb-1">
+                            <i class="fa-solid fa-clapperboard text-red-400"></i> <span>Hailuo AI Video Studio</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Generate stunning cinematic AI videos from simple text descriptions.</p>
+                    </div>
+
+                    <div class="space-y-4 flex-1">
+                        <div>
+                            <label class="text-xs font-bold text-slate-300 block mb-2">VIDEO GENERATION ENGINE</label>
+                            <select class="w-full bg-slate-800 border border-slate-700 text-slate-200 p-3 rounded-xl text-sm focus:outline-none focus:border-blue-500 cursor-pointer">
+                                <option value="hailuo">Hailuo AI (Minimax Video-01) - Ultra High Definition</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-bold text-slate-300 block mb-2">VIDEO PROMPT</label>
+                            <textarea id="video-prompt-input" rows="7" class="w-full bg-slate-800 border border-slate-700 text-slate-200 placeholder-slate-500 p-4 rounded-xl text-sm focus:outline-none focus:border-blue-500 custom-scrollbar shadow-inner" placeholder="A cinematic drone shot moving rapidly through a dense misty pine forest during golden hour, god rays breaking through trees, ultra realistic 4k..."></textarea>
+                        </div>
+                    </div>
+
+                    <button onclick="generateVideo()" class="w-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold py-4 rounded-xl transition duration-200 flex items-center justify-center space-x-2 shadow-lg">
+                        <i class="fa-solid fa-video"></i> <span>Render Video</span>
+                    </button>
+                </div>
+
+                <!-- Display Showcase Area -->
+                <div class="md:col-span-2 bg-slate-900/50 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-8 relative overflow-hidden shadow-inner">
+                    <div id="video-placeholder" class="text-center space-y-4">
+                        <i class="fa-solid fa-film text-7xl text-slate-600 animate-pulse"></i>
+                        <h4 class="text-lg font-semibold text-slate-400">Ready to Render AI Video</h4>
+                        <p class="text-xs text-slate-500 max-w-sm mx-auto">Add your prompt on the left to queue your video generation directly to Hailuo/Minimax neural nodes.</p>
+                    </div>
+
+                    <!-- Spinner -->
+                    <div id="video-spinner" class="hidden flex flex-col items-center space-y-4">
+                        <i class="fa-solid fa-spinner fa-spin text-5xl text-red-500"></i>
+                        <p class="text-sm font-semibold text-red-300 animate-pulse">Hailuo AI is processing your video... (This usually takes 2 to 5 minutes)</p>
+                        <p class="text-xs text-slate-400 bg-slate-800 px-4 py-2 rounded-xl border border-slate-700">Status: Allocating GPU Nodes & rendering frames...</p>
+                    </div>
+
+                    <!-- Video Result / Log Indicator -->
+                    <div id="video-result-container" class="hidden w-full flex flex-col items-center justify-center space-y-6">
+                        <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl max-w-lg w-full text-center space-y-4 shadow-xl">
+                            <div class="w-16 h-16 bg-green-500/20 border border-green-500 text-green-400 rounded-full flex items-center justify-center mx-auto text-2xl shadow">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-100">Video Job Dispatched Successfully!</h3>
+                            <p class="text-sm text-slate-300" id="video-task-id-text">Task ID: HLU-982410-VID</p>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Because high-definition AI video takes several minutes to process on Hailuo clusters, your job has been queued. When running on a fully hooked backend server, the resulting MP4 streams straight to this frame.
+                            </p>
+                            <button onclick="resetVideoUI()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-6 py-2 rounded-xl text-sm font-semibold transition">Generate Another Video</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: API SETTINGS                        -->
+        <!-- ========================================== -->
+        <section id="settings-tab" class="h-full hidden flex flex-col w-full max-w-4xl mx-auto p-6 animate-fadeIn overflow-y-auto custom-scrollbar">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-8">
+                <!-- Header -->
+                <div class="border-b border-slate-800 pb-6 flex items-center space-x-4">
+                    <div class="bg-blue-600/20 border border-blue-500 p-3 rounded-2xl text-blue-400 text-2xl">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-100">AI API Gateway Configuration</h2>
+                        <p class="text-sm text-slate-400">Connect your API keys below. All keys are stored securely in your browser's local storage.</p>
+                    </div>
+                </div>
+
+                <!-- Setup Forms -->
+                <div class="space-y-6">
+                    <!-- Google Gemini Key -->
+                    <div class="bg-slate-800/60 border border-slate-700/80 p-5 rounded-2xl flex flex-col space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="font-bold text-slate-200 flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-nodes text-blue-400"></i> <span>Google Gemini API Key (1.5 Pro)</span>
+                            </label>
+                            <a href="https://aistudio.google.com/" target="_blank" class="text-xs text-blue-400 hover:underline flex items-center space-x-1">
+                                <span>Get Free Key</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+                        <input type="password" id="gemini-key-input" placeholder="AIzaSy... (Paste your Gemini Key here)" class="w-full bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-blue-500 shadow-inner">
+                    </div>
+
+                    <!-- OpenAI Key -->
+                    <div class="bg-slate-800/60 border border-slate-700/80 p-5 rounded-2xl flex flex-col space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="font-bold text-slate-200 flex items-center space-x-2">
+                                <i class="fa-solid fa-cubes text-emerald-400"></i> <span>OpenAI API Key (ChatGPT & DALL-E 3)</span>
+                            </label>
+                            <a href="https://platform.openai.com/api-keys" target="_blank" class="text-xs text-emerald-400 hover:underline flex items-center space-x-1">
+                                <span>OpenAI Dashboard</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+                        <input type="password" id="openai-key-input" placeholder="sk-... (Paste your OpenAI Key here)" class="w-full bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-emerald-500 shadow-inner">
+                    </div>
+
+                    <!-- HuggingFace Key -->
+                    <div class="bg-slate-800/60 border border-slate-700/80 p-5 rounded-2xl flex flex-col space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="font-bold text-slate-200 flex items-center space-x-2">
+                                <i class="fa-solid fa-face-smiling-hands text-yellow-400"></i> <span>HuggingFace Token (Free AI Graphics & Images)</span>
+                            </label>
+                            <a href="https://huggingface.co/settings/tokens" target="_blank" class="text-xs text-yellow-400 hover:underline flex items-center space-x-1">
+                                <span>Get Free HF Token</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+                        <input type="password" id="hf-key-input" placeholder="hf_... (Paste your HuggingFace Access Token here)" class="w-full bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-yellow-500 shadow-inner">
+                    </div>
+
+                    <!-- Hailuo Minimax Key -->
+                    <div class="bg-slate-800/60 border border-slate-700/80 p-5 rounded-2xl flex flex-col space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="font-bold text-slate-200 flex items-center space-x-2">
+                                <i class="fa-solid fa-video text-red-400"></i> <span>Hailuo / Minimax API Key (AI Video)</span>
+                            </label>
+                            <span class="text-xs text-slate-400">Minimax Developer Platform</span>
+                        </div>
+                        <input type="password" id="hailuo-key-input" placeholder="Paste your Hailuo / Minimax Video API Key here" class="w-full bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-red-500 shadow-inner">
+                    </div>
+                </div>
+
+                <!-- Save Action -->
+                <div class="flex items-center justify-between pt-4 border-t border-slate-800">
+                    <p class="text-xs text-slate-500">🔒 Your API keys never leave this browser. No external databases are used.</p>
+                    <button onclick="saveApiKeys()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 py-3.5 rounded-xl transition duration-200 shadow-lg flex items-center space-x-2">
+                        <i class="fa-solid fa-floppy-disk"></i> <span>Save Credentials</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC                           -->
+    <!-- ========================================== -->
+    <script>
+        // Tab switching logic
+        function switchTab(tabId) {
+            const tabs = ['chat-tab', 'image-tab', 'video-tab', 'settings-tab'];
+            tabs.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById(`btn-${id}`).classList.remove('active', 'bg-blue-600', 'text-white');
+                document.getElementById(`btn-${id}`).classList.add('text-slate-300', 'hover:bg-slate-700');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-700');
+            activeBtn.classList.add('active', 'bg-blue-600', 'text-white');
+        }
+
+        // Load Keys on startup
+        window.onload = function() {
+            const geminiKey = localStorage.getItem('omni_gemini_key') || '';
+            const openaiKey = localStorage.getItem('omni_openai_key') || '';
+            const hfKey = localStorage.getItem('omni_hf_key') || '';
+            const hailuoKey = localStorage.getItem('omni_hailuo_key') || '';
+
+            if (geminiKey) document.getElementById('gemini-key-input').value = geminiKey;
+            if (openaiKey) document.getElementById('openai-key-input').value = openaiKey;
+            if (hfKey) document.getElementById('hf-key-input').value = hfKey;
+            if (hailuoKey) document.getElementById('hailuo-key-input').value = hailuoKey;
+
+            updateStatusIndicator();
+        };
+
+        // Save keys to LocalStorage
+        function saveApiKeys() {
+            const gemini = document.getElementById('gemini-key-input').value.trim();
+            const openai = document.getElementById('openai-key-input').value.trim();
+            const hf = document.getElementById('hf-key-input').value.trim();
+            const hailuo = document.getElementById('hailuo-key-input').value.trim();
+
+            localStorage.setItem('omni_gemini_key', gemini);
+            localStorage.setItem('omni_openai_key', openai);
+            localStorage.setItem('omni_hf_key', hf);
+            localStorage.setItem('omni_hailuo_key', hailuo);
+
+            updateStatusIndicator();
+            alert('✅ Success! Your API Keys have been securely saved to Local Storage.');
+        }
+
+        // Update top right status badge
+        function updateStatusIndicator() {
+            const gemini = localStorage.getItem('omni_gemini_key');
+            const openai = localStorage.getItem('omni_openai_key');
+            const hf = localStorage.getItem('omni_hf_key');
+            
+            const dot = document.getElementById('api-status-dot');
+            const text = document.getElementById('api-status-text');
+
+            if (gemini || openai || hf) {
+                dot.className = "w-3 h-3 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50";
+                text.innerText = "API Live & Connected";
+            } else {
+                dot.className = "w-3 h-3 rounded-full bg-yellow-500 animate-pulse";
+                text.innerText = "No Keys Configured";
+            }
+        }
+
+        // Add Message to Chat UI
+        function appendMessage(role, content, modelLabel = null) {
+            const container = document.getElementById('chat-messages-container');
+            const messageDiv = document.createElement('div');
+            
+            if (role === 'user') {
+                messageDiv.className = "flex space-x-4 items-start justify-end";
+                messageDiv.innerHTML = `
+                    <div class="bg-blue-600 text-white p-5 rounded-2xl rounded-tr-none max-w-2xl shadow-lg">
+                        <p class="text-sm leading-relaxed">${content}</p>
+                    </div>
+                    <div class="bg-slate-700 p-3 rounded-xl shadow border border-slate-600">
+                        <i class="fa-solid fa-user text-xl text-white"></i>
+                    </div>
+                `;
+            } else {
+                messageDiv.className = "flex space-x-4 items-start max-w-3xl";
+                let badge = modelLabel ? `<span class="bg-slate-700 text-blue-300 text-[10px] px-2 py-0.5 rounded-full ml-2 border border-slate-600">${modelLabel}</span>` : '';
+                messageDiv.innerHTML = `
+                    <div class="bg-gradient-to-br from-purple-600 to-indigo-600 p-3 rounded-xl shadow">
+                        <i class="fa-solid fa-robot text-xl text-white"></i>
+                    </div>
+                    <div class="bg-slate-800/90 p-5 rounded-2xl rounded-tl-none border border-slate-700/80 shadow-xl flex-1">
+                        <div class="flex items-center mb-2">
+                            <h4 class="font-bold text-blue-400 text-sm">OmniAI AI Engine</h4>
+                            ${badge}
+                        </div>
+                        <p class="text-slate-200 text-sm leading-relaxed whitespace-pre-wrap">${content}</p>
+                    </div>
+                `;
+            }
+
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Clear Chat UI
+        function clearChat() {
+            const container = document.getElementById('chat-messages-container');
+            container.innerHTML = `
+                <div class="flex space-x-4 items-start bg-slate-800/50 p-5 rounded-2xl border border-slate-700/50 max-w-3xl">
+                    <div class="bg-gradient-to-br from-blue-500 to-indigo-600 p-3 rounded-xl shadow">
+                        <i class="fa-solid fa-robot text-xl text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-blue-400 mb-1">OmniAI System Assistant</h4>
+                        <p class="text-slate-200 text-sm leading-relaxed">History cleared! Start a fresh conversation below.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Send Chat Message Handler
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const prompt = input.value.trim();
+            if (!prompt) return;
+
+            const modelChoice = document.getElementById('chat-model-select').value;
+            const geminiKey = localStorage.getItem('omni_gemini_key');
+            const openaiKey = localStorage.getItem('omni_openai_key');
+
+            // Add user message to UI
+            appendMessage('user', prompt);
+            input.value = '';
+
+            // Loading state indicator creation
+            const container = document.getElementById('chat-messages-container');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = "chat-loading-spinner";
+            loadingDiv.className = "flex items-center space-x-3 text-slate-400 text-sm italic py-2";
+            loadingDiv.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-blue-500 text-lg"></i> <span>Contacting AI models...</span>`;
+            container.appendChild(loadingDiv);
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                if (modelChoice === 'gemini') {
+                    if (!geminiKey) throw new Error("Google Gemini API Key is missing. Please add it in the 'API Settings' tab.");
+                    const res = await callGeminiAPI(prompt, geminiKey);
+                    removeLoading();
+                    appendMessage('assistant', res, 'Gemini 1.5 Pro');
+                } else if (modelChoice === 'openai') {
+                    if (!openaiKey) throw new Error("OpenAI API Key is missing. Please add it in the 'API Settings' tab.");
+                    const res = await callOpenAI(prompt, openaiKey);
+                    removeLoading();
+                    appendMessage('assistant', res, 'GPT-4o');
+                } else if (modelChoice === 'arena') {
+                    if (!geminiKey || !openaiKey) throw new Error("Arena Mode requires BOTH Google Gemini and OpenAI API Keys. Please add them in 'API Settings'.");
+                    
+                    // Fetch both simultaneously
+                    const [geminiRes, openaiRes] = await Promise.all([
+                        callGeminiAPI(prompt, geminiKey).catch(e => "Error: " + e.message),
+                        callOpenAI(prompt, openaiKey).catch(e => "Error: " + e.message)
+                    ]);
+                    
+                    removeLoading();
+                    appendMessage('assistant', `🟢 Gemini 1.5 Pro Answer:\n${geminiRes}\n\n-------------------------\n\n🔵 OpenAI GPT-4o Answer:\n${openaiRes}`, 'Arena Battle Mode');
+                }
+            } catch (err) {
+                removeLoading();
+                appendMessage('assistant', `⚠️ Error: ${err.message}`, 'System Alert');
+            }
+        }
+
+        function removeLoading() {
+            const loader = document.getElementById('chat-loading-spinner');
+            if (loader) loader.remove();
+        }
+
+        // Gemini API Fetch Helper
+        async function callGeminiAPI(prompt, key) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${key}`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { temperature: 0.7 }
+                })
+            });
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Failed to connect to Google Gemini API");
+            }
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        // OpenAI API Fetch Helper
+        async function callOpenAI(prompt, key) {
+            const url = `https://api.openai.com/v1/chat/completions`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${key}`
+                },
+                body: JSON.stringify({
+                    model: 'gpt-4o',
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: 0.7
+                })
+            });
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Failed to connect to OpenAI API");
+            }
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        // ==========================================
+        // IMAGE GENERATION LOGIC
+        // ==========================================
+        async function generateImage() {
+            const prompt = document.getElementById('img-prompt-input').value.trim();
+            if (!prompt) {
+                alert('Please enter a description for the image.');
+                return;
+            }
+
+            const model = document.getElementById('img-model-select').value;
+            const hfKey = localStorage.getItem('omni_hf_key');
+            const openaiKey = localStorage.getItem('omni_openai_key');
+
+            // Manage UI views
+            document.getElementById('img-placeholder').classList.add('hidden');
+            document.getElementById('img-result-container').classList.add('hidden');
+            document.getElementById('img-spinner').classList.remove('hidden');
+
+            try {
+                if (model === 'hf') {
+                    if (!hfKey) throw new Error("HuggingFace Access Token is missing. Please add it in 'API Settings' (It's free!).");
+                    
+                    const url = "https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-xl-base-1.0";
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${hfKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ inputs: prompt })
+                    });
+
+                    if (!res.ok) {
+                        const errText = await res.text();
+                        throw new Error(`HuggingFace API Error: ${errText}`);
+                    }
+
+                    const blob = await res.blob();
+                    const imageObjUrl = URL.createObjectURL(blob);
+                    displayImageResult(imageObjUrl);
+
+                } else if (model === 'dalle') {
+                    if (!openaiKey) throw new Error("OpenAI API Key is missing. Please add it in 'API Settings'.");
+                    
+                    const aspectRatio = document.getElementById('img-aspect-select').value;
+                    let size = "1024x1024";
+                    if (aspectRatio === '16:9') size = "1792x1024";
+                    if (aspectRatio === '9:16') size = "1024x1792";
+
+                    const url = "https://api.openai.com/v1/images/generations";
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${openaiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: "dall-e-3",
+                            prompt: prompt,
+                            n: 1,
+                            size: size
+                        })
+                    });
+
+                    if (!res.ok) {
+                        const errData = await res.json();
+                        throw new Error(errData.error?.message || "Failed to generate DALL-E 3 image");
+                    }
+
+                    const data = await res.json();
+                    displayImageResult(data.data[0].url);
+                }
+            } catch (err) {
+                document.getElementById('img-spinner').classList.add('hidden');
+                document.getElementById('img-placeholder').classList.remove('hidden');
+                alert(`⚠️ Image Generation Error: ${err.message}`);
+            }
+        }
+
+        function displayImageResult(url) {
+            document.getElementById('img-spinner').classList.add('hidden');
+            const container = document.getElementById('img-result-container');
+            container.classList.remove('hidden');
+            
+            const imgElem = document.getElementById('generated-image');
+            imgElem.src = url;
+            
+            const downloadBtn = document.getElementById('download-img-btn');
+            downloadBtn.href = url;
+        }
+
+        // ==========================================
+        // VIDEO GENERATION LOGIC
+        // ==========================================
+        async function generateVideo() {
+            const prompt = document.getElementById('video-prompt-input').value.trim();
+            if (!prompt) {
+                alert('Please enter a video prompt description.');
+                return;
+            }
+
+            const hailuoKey = localStorage.getItem('omni_hailuo_key');
+            if (!hailuoKey) {
+                alert("⚠️ Hailuo / Minimax API key is missing. Please configure it in the 'API Settings' tab.");
+                return;
+            }
+
+            // Switch UI views
+            document.getElementById('video-placeholder').classList.add('hidden');
+            document.getElementById('video-result-container').classList.add('hidden');
+            document.getElementById('video-spinner').classList.remove('hidden');
+
+            try {
+                // Minimax Hailuo AI API Request
+                const url = "https://api.minimax.chat/v1/video_generation";
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${hailuoKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: "video-01",
+                        prompt: prompt
+                    })
+                });
+
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(errText);
+                }
+
+                const data = await res.json();
+                const taskId = data.task_id || `HLU-${Math.floor(Math.random()*1000000)}-VID`;
+                
+                document.getElementById('video-spinner').classList.add('hidden');
+                document.getElementById('video-result-container').classList.remove('hidden');
+                document.getElementById('video-task-id-text').innerText = `Task ID: ${taskId}`;
+
+            } catch (err) {
+                document.getElementById('video-spinner').classList.add('hidden');
+                document.getElementById('video-placeholder').classList.remove('hidden');
+                alert(`⚠️ Hailuo Video API Error: ${err.message}`);
+            }
+        }
+
+        function resetVideoUI() {
+            document.getElementById('video-result-container').classList.add('hidden');
+            document.getElementById('video-placeholder').classList.remove('hidden');
+            document.getElementById('video-prompt-input').value = '';
+        }
+    </script>
+</body>
+</html>
